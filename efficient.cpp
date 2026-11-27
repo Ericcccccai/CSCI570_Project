@@ -317,11 +317,16 @@ static Alignment efficientSolution(const string& x, const string& y) {
 // Memory and time (sample code from the project description)
 // ---------------------------------------------------------------------------
 
-// Peak memory used by the program so far, in KB (ru_maxrss is in KB on Linux).
+// Peak memory used by the program so far, in KB.
+// ru_maxrss is in KB on Linux (where grading happens) but in bytes on macOS.
 static long getTotalMemory() {
     struct rusage usage;
-    if (getrusage(RUSAGE_SELF, &usage) == 0) return usage.ru_maxrss;
-    return -1;
+    if (getrusage(RUSAGE_SELF, &usage) != 0) return -1;
+#ifdef __APPLE__
+    return usage.ru_maxrss / 1024;
+#else
+    return usage.ru_maxrss;
+#endif
 }
 
 int main(int argc, char* argv[]) {
