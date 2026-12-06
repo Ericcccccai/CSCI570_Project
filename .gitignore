@@ -3,3 +3,6 @@
 /test_files/
 /out*.txt
 .DS_Store
+
+# Local submission packages (contain USC IDs)
+/*.zip
