@@ -12,9 +12,11 @@
 
 #include <algorithm>
 #include <cctype>
+#include <climits>
 #include <cstdio>
 #include <cstdlib>
 #include <fstream>
+#include <stdexcept>
 #include <string>
 #include <vector>
 
@@ -55,8 +57,12 @@ struct Alignment {
 static string generateString(const string& base, const vector<int>& indices) {
     string s = base;
     for (size_t k = 0; k < indices.size(); k++) {
+        if (indices[k] < 0 || (size_t) indices[k] >= s.size())
+            throw runtime_error("insertion index is outside the current string");
+        if (s.size() > s.max_size() / 2 || s.size() > (size_t) INT_MAX / 2)
+            throw runtime_error("generated string is too long");
         string copy = s;
-        s.insert(indices[k] + 1, copy);
+        s.insert((size_t) indices[k] + 1, copy);
     }
     return s;
 }
@@ -64,27 +70,44 @@ static string generateString(const string& base, const vector<int>& indices) {
 // Input file: base string s0, its indices (one per line), base string t0, its indices.
 static void readInput(const char* path, string& x, string& y) {
     ifstream in(path);
+    if (!in) throw runtime_error("cannot open input file");
     vector<string> lines;
     string raw;
     while (getline(in, raw)) {
-        string line;  // keep only letters and digits; this also drops \r (Windows line endings)
-        for (size_t k = 0; k < raw.size(); k++) {
-            unsigned char c = raw[k];
-            if (isalnum(c)) line += (char) toupper(c);
-        }
-        if (!line.empty()) lines.push_back(line);
+        // Trim surrounding whitespace, including CRLF, without changing tokens.
+        size_t first = raw.find_first_not_of(" \t\r\n\f\v");
+        if (first == string::npos) continue;
+        size_t last = raw.find_last_not_of(" \t\r\n\f\v");
+        lines.push_back(raw.substr(first, last - first + 1));
     }
+    if (in.bad()) throw runtime_error("cannot read input file");
 
     string generated[2];
     size_t pos = 0;
     for (int s = 0; s < 2; s++) {
+        if (pos == lines.size()) throw runtime_error("input must contain two base strings");
         string base = lines[pos++];
+        if (base.find_first_not_of("ACGT") != string::npos)
+            throw runtime_error("base strings must contain only A, C, G and T");
+        if (base.size() > (size_t) INT_MAX)
+            throw runtime_error("base string is too long");
         vector<int> indices;
-        while (pos < lines.size() && isdigit((unsigned char) lines[pos][0])) {
-            indices.push_back(atoi(lines[pos++].c_str()));
+        while (pos < lines.size() && lines[pos].find_first_not_of("ACGT") != string::npos) {
+            const string& token = lines[pos++];
+            int index = 0;
+            for (size_t k = 0; k < token.size(); k++) {
+                if (token[k] < '0' || token[k] > '9')
+                    throw runtime_error("indices must be unsigned decimal integers");
+                int digit = token[k] - '0';
+                if (index > (INT_MAX - digit) / 10)
+                    throw runtime_error("insertion index is too large");
+                index = index * 10 + digit;
+            }
+            indices.push_back(index);
         }
         generated[s] = generateString(base, indices);
     }
+    if (pos != lines.size()) throw runtime_error("input contains more than two base strings");
     x = generated[0];
     y = generated[1];
 }
@@ -171,7 +194,12 @@ static long getTotalMemory() {
 int main(int argc, char* argv[]) {
     if (argc < 3) return 1;
     string x, y;
-    readInput(argv[1], x, y);
+    try {
+        readInput(argv[1], x, y);
+    } catch (const exception& error) {
+        fprintf(stderr, "Invalid input: %s\n", error.what());
+        return 1;
+    }
 
     struct timeval begin, end;
     gettimeofday(&begin, 0);

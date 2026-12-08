@@ -3,6 +3,8 @@
 /test_files/
 /out*.txt
 .DS_Store
+__pycache__/
+*.py[cod]
 
 # Local submission packages (contain USC IDs)
 /*.zip

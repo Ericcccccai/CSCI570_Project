@@ -4,7 +4,20 @@
 import argparse
 from pathlib import Path
 import re
-from zipfile import ZIP_DEFLATED, ZipFile
+from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
+
+
+def add_submission_file(archive, source, destination):
+    """Store Linux file modes, even when the archive is built on Windows."""
+    is_script = source.suffix == ".sh"
+    data = source.read_bytes()
+    if is_script:
+        data = data.replace(b"\r\n", b"\n")
+    info = ZipInfo.from_file(source, destination)
+    info.create_system = 3  # Unix: extractors honor the mode below.
+    info.external_attr = (0o100755 if is_script else 0o100644) << 16
+    info.compress_type = ZIP_DEFLATED
+    archive.writestr(info, data)
 
 
 def main():
@@ -32,8 +45,8 @@ def main():
     output = Path(team + ".zip")
     with ZipFile(output, "x", compression=ZIP_DEFLATED) as archive:
         for name in sources:
-            archive.write(root / name, f"{team}/{name}")
-        archive.write(report, f"{team}/Summary.pdf")
+            add_submission_file(archive, root / name, f"{team}/{name}")
+        add_submission_file(archive, report, f"{team}/Summary.pdf")
     print(output)
 
 

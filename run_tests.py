@@ -26,6 +26,7 @@ folder, this script and the compiled basic / efficient programs out of the
 submission zip.
 """
 import glob
+import math
 import os
 import random
 import re
@@ -81,8 +82,6 @@ def check_output(x, y, path):
     """Checks one output file. Returns (cost, time, memory, list of problems)."""
     with open(path) as f:
         lines = f.read().splitlines()
-    while lines and not lines[-1].strip():
-        lines.pop()
     if len(lines) != 5:
         return None, None, None, [f'the output has {len(lines)} lines instead of 5']
     try:
@@ -91,6 +90,10 @@ def check_output(x, y, path):
         return None, None, None, ['line 1 must be an integer and lines 4-5 must be numbers']
     a, b = lines[1], lines[2]
     problems = []
+    if not math.isfinite(time_ms) or time_ms < 0:
+        problems.append('runtime must be finite and nonnegative')
+    if not math.isfinite(memory) or memory <= 0:
+        problems.append('memory must be finite and positive')
     if not re.fullmatch(r'[ACGT_]*', a + b):
         problems.append('the alignment has characters other than A, C, G, T and _')
     if len(a) != len(b):
