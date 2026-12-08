@@ -23,7 +23,7 @@ if compilation fails. The test runner requires Python 3 and is not submitted.
 ## Basic input and DP checks
 
 The `sunny/basic-input-dp` branch adds validation and regression coverage for
-Sunny's assigned Basic input generation and DP scope. See
+Zhongbo Sun's assigned Basic input generation and DP scope. See
 [Basic notes](docs/BASIC_NOTES.md) for the recurrence, generation examples,
 actual changes, and validation limits.
 

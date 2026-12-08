@@ -1,9 +1,9 @@
 # Basic: input generation and dynamic programming
 
-Scope confirmed by Sunny on 2026-12-08: Basic input generation and DP.
+Scope confirmed by Zhongbo Sun on 2026-12-08: Basic input generation and DP.
 The baseline implementation already existed at commit `bd4d045`. This branch
 adds input validation and independent regression coverage; it does not claim
-that Sunny authored all pre-existing code or change the DP recurrence.
+that Zhongbo Sun authored all pre-existing code or change the DP recurrence.
 
 ## Input generation
 
@@ -83,8 +83,8 @@ integration improvements, separate from Basic ownership.
 Suggested wording for the team's contribution review (confirm actual team
 history before placing it in the final report):
 
-> Sunny worked on the Basic input-generation and dynamic-programming module.
-> During final review, Sunny used OpenAI ChatGPT/Codex to add validation for
+> Zhongbo Sun worked on the Basic input-generation and dynamic-programming module.
+> During final review, Zhongbo Sun used OpenAI ChatGPT/Codex to add validation for
 > input files and expansion indices, verify the existing DP recurrence, and
 > add independent generation and optimal-alignment regression tests. This
 > review also identified and fixed Windows-to-Linux packaging and output-
